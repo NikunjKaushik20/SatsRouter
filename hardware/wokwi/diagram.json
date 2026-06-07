@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "author": "Antigravity",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-v1",
+      "id": "esp",
+      "top": 20,
+      "left": -120,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": 150,
+      "left": 100,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot",
+      "top": 30,
+      "left": 230,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_red",
+      "top": -80,
+      "left": 100,
+      "attrs": {
+        "color": "red",
+        "label": "Fail"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_yellow",
+      "top": -80,
+      "left": 170,
+      "attrs": {
+        "color": "yellow",
+        "label": "Routing"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_green",
+      "top": -80,
+      "left": 240,
+      "attrs": {
+        "color": "green",
+        "label": "Success"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -10,
+      "left": 100,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": -10,
+      "left": 170,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": -10,
+      "left": 240,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn",
+      "top": -50,
+      "left": -200,
+      "attrs": {
+        "color": "blue",
+        "label": "Simulate Tx"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:GND.2",
+      "oled:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "oled:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:D21",
+      "oled:SDA",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:D22",
+      "oled:SCL",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "pot:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "pot:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:D34",
+      "pot:SIG",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "led_red:C",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "led_yellow:C",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "led_green:C",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:D14",
+      "r1:1",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r1:2",
+      "led_red:A",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:D12",
+      "r2:1",
+      "yellow",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r2:2",
+      "led_yellow:A",
+      "yellow",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:D13",
+      "r3:1",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r3:2",
+      "led_green:A",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "btn:2.R",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:D27",
+      "btn:1.R",
+      "gray",
+      [
+        "v0"
+      ]
+    ]
+  ],
+  "dependencies": {
+    "Adafruit GFX Library": "1.11.9",
+    "Adafruit SSD1306": "2.5.9"
+  }
+}
