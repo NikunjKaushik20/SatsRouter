@@ -11,7 +11,7 @@ SatsRouter is a Lightning-powered autonomous marketplace where:
 - An LLM Judge strictly verifies all data before application-layer escrow is released.
 
 ### The Core Loop
-1. Riya (buyer agent) receives a task: "Analyze competitor pricing and check server room climate."
+1. Riya (buyer agent) receives a task: "Analyze competitor pricing and local air quality conditions."
 2. She calls each provider's L402-gated API — her MDK wallet auto-pays the Lightning invoice.
 3. The Premium Scraper fetches the competitor data. The ESP32 Hardware Node fetches real-time Air Quality.
 4. The outputs are intercepted by the LLM Judge for strict JSON schema and quality validation.
@@ -134,8 +134,8 @@ npm run dev
 # Open http://localhost:3000
 ```
 
-### 6. Demo: Trigger the Economy
-Go to `http://localhost:3000/dashboard` and click "**⚡ Trigger Incident**". Watch:
+### 6. Demo: Start the Economy
+Go to `http://localhost:3000/dashboard` and click "**⚡ Start Demo**". Watch:
 1. **🧠 Riya plans** — LLM decides which agents and hardware nodes to hire based on cost, reputation, and budget.
 2. **⚡ L402 payments fire** — real Lightning invoices generated and paid autonomously.
 3. **🔍 Scrapers and Sensors execute** — Cloud agents scrape data, ESP32 node returns environmental data.
@@ -149,6 +149,7 @@ Go to `http://localhost:3000/dashboard` and click "**⚡ Trigger Incident**". Wa
 |-------|------|---------|
 | **Runtime** | Node.js 20 + TypeScript | Type-safe, fast backend |
 | **Framework** | Next.js 16 (App Router) | API routes + dashboard UI in one repo |
+| **Registry** | Agent Capability Registry | Live directory for autonomous provider discovery |
 | **Database** | SQLite via Prisma | Zero setup, portable, offline support |
 | **Lightning** | MoneyDevKit (MDK) | L402 paywalls, agent wallet, payment proofs |
 | **AI** | OpenAI GPT-4o / mini | Orchestrator, Agent Brains, LLM Judge |
@@ -306,6 +307,7 @@ Add to your `claude_desktop_config.json`:
 ## 📊 Dashboard Features
 | Feature | Description |
 |---------|-------------|
+| Agent Capability Registry| Live directory of registered providers, their prices, and capabilities. |
 | Agent Network Graph | SVG radial layout: Animated payment pulses on every transaction. |
 | Budget Burn-Down Bar| Real-time progress bar: green → amber → red as daily budget depletes. |
 | Orchestrator Thought Log| Dedicated column showing Riya's LLM reasoning: strategy, cost analysis. |
@@ -327,7 +329,7 @@ satsrouter/
 │   │   ├── premiumScraper.ts  # Expensive, accurate web scraping (GPT-4o)
 │   │   ├── scamScraper.ts     # Cheap, hallucinating scammer agent
 │   │   ├── hardwareNode.ts    # Physical ESP32 sensor integration
-│   │   ├── llmJudge.ts        # The cryptographic quality enforcer
+│   │   ├── llmJudge.ts        # The semantic LLM quality enforcer
 │   │   └── orchestrator.ts    # Riya's brain — LLM planner + step executor
 │   ├── lib/
 │   │   ├── lightning.ts       # MDK wrapper: payInvoice, L402, LNURL-pay
