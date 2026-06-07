@@ -361,7 +361,7 @@ export default function BountiesPage() {
               <Link href="/dashboard" style={{ color: "var(--accent-violet)", textDecoration: "underline" }}>
                 Dashboard
               </Link>{" "}
-              and trigger an incident — AI agents will post bounties for human review.
+              and trigger the economy — AI agents will post bounties for human review.
             </p>
           </div>
         ) : (

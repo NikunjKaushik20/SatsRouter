@@ -109,15 +109,15 @@ server.tool(
 
 server.tool(
   "hire_agent",
-  "Trigger a full autonomous incident analysis. Riya (the buyer agent) will plan which agents to hire based on the logs, pay via Lightning, and chain their outputs. Returns structured results from all agents.",
+  "Trigger a full autonomous market analysis. Riya (the buyer agent) will plan which agents to hire based on the market conditions, pay via Lightning, and chain their outputs. Returns structured results from all agents.",
   {
-    logs: z.array(z.string()).describe("Array of log lines to analyze. Example: ['2024-01-15 12:01:00 ERROR DB timeout', '12:01:05 WARN Connection pool exhausted']"),
-    context: z.string().optional().describe("Optional additional context about the incident"),
+    capability: z.string().describe("The capability string you want to trigger (e.g. competitor_analysis, environmental_data)"),
+    context: z.string().optional().describe("Optional additional context about the market analysis"),
   },
-  async ({ logs, context }) => {
+  async ({ capability, context }) => {
     const result = await apiPost("/api/orchestrate", {
       buyerId: "riya-demo",
-      logs,
+      capability,
       context,
     }) as Record<string, unknown>;
 
@@ -211,7 +211,7 @@ server.tool(
       return {
         content: [{
           type: "text" as const,
-          text: `No bounties found${status ? ` with status "${status}"` : ""}. Trigger an incident to generate bounties.`,
+          text: `No bounties found${status ? ` with status "${status}"` : ""}. Trigger a market analysis to generate bounties.`,
         }],
       };
     }
