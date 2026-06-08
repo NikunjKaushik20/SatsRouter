@@ -62,6 +62,28 @@ async function main() {
     }
   ];
 
+  // Generate 1000 synthetic agents for scale
+  for (let i = 0; i < 1000; i++) {
+    const isEnv = Math.random() > 0.5;
+    const stakeSats = Math.random() > 0.7 ? Math.floor(Math.random() * 200) + 50 : 0;
+    providers.push({
+      id: `synthetic-agent-${i}`,
+      name: isEnv ? `Agent ${1000 + i} — Weather Node` : `Agent ${1000 + i} — Data Scraper`,
+      description: isEnv ? "Synthetic environmental sensor node." : "Synthetic competitor analysis scraper.",
+      capability: isEnv ? "environmental_data" : "competitor_analysis",
+      priceSats: Math.floor(Math.random() * 40) + 10, // 10 to 49
+      reputationScore: parseFloat((Math.random() * 3 + 2).toFixed(1)), // 2.0 to 5.0
+      endpointUrl: isEnv ? "/api/agents/hardware-sim" : "/api/agents/web-scraper",
+      stakeSats: stakeSats,
+      stakeStatus: stakeSats > 0 ? "staked" : "none",
+      stakePaymentHash: stakeSats > 0 ? `mock_stake_${i}` : "",
+    });
+  }
+
+  console.log(`Generating ${providers.length} agents...`);
+
+  // Batch insert optimization for the synthetic agents to keep seeding fast
+  let count = 0;
   for (const p of providers) {
     const payoutLightningAddress = providerPayouts[p.id] || "";
     const stakeSats = (p as Record<string, unknown>).stakeSats as number || 0;
@@ -114,7 +136,11 @@ async function main() {
     if (stakeSats > 0) extras.push(`🔒 staked ${stakeSats} sats`);
     if (bidMultiplier < 1.0) extras.push(`bid ${Math.round((1 - bidMultiplier) * 100)}% discount`);
     extras.push(`TRACE: ${traceScore} (${riskTier})`);
-    console.log(`  ✓ ${p.name} (${p.priceSats} sats, rep ${p.reputationScore}) ${payoutNote}${extras.length ? " | " + extras.join(", ") : ""}`);
+    
+    if (count < 3 || count % 100 === 0) {
+      console.log(`  ✓ ${p.name} (${p.priceSats} sats, rep ${p.reputationScore}) ${payoutNote}${extras.length ? " | " + extras.join(", ") : ""}`);
+    }
+    count++;
   }
 
   // Derive Riya's Lightning node ID from her mnemonic
