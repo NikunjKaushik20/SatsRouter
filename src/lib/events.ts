@@ -9,7 +9,10 @@ export type EventType =
   | "human_task"
   | "bounty"
   | "error"
-  | "orchestrator";
+  | "orchestrator"
+  | "kavach"
+  | "federation"
+  | "zk_judge";
 
 /**
  * Log an event to the database for real-time dashboard display.

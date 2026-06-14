@@ -129,15 +129,15 @@ export default function Header() {
           );
         })}
 
-        {onDashboard && (
-          <button
-            onClick={() => window.dispatchEvent(new Event("triggerDemo"))}
-            className="flex items-center gap-2 bg-[#F7931A] hover:bg-[#F7931A]/90 text-white px-5 py-2.5 rounded-full font-medium transition-all shadow-lg shadow-[#F7931A]/20 hover:shadow-[#F7931A]/40 active:scale-95"
-          >
-            <Zap className="w-4 h-4 fill-current" />
-            Start Demo
-          </button>
-        )}
+        {/* {onDashboard && (
+          // <button
+          //   onClick={() => window.dispatchEvent(new Event("triggerDemo"))}
+          //   className="flex items-center gap-2 bg-[#F7931A] hover:bg-[#F7931A]/90 text-white px-5 py-2.5 rounded-full font-medium transition-all shadow-lg shadow-[#F7931A]/20 hover:shadow-[#F7931A]/40 active:scale-95"
+          // >
+          //   <Zap className="w-4 h-4 fill-current" />
+          //   Start Demo
+          // </button>
+        )} */}
       </nav>
 
       {/* Mobile Hamburger */}

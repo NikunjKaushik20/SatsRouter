@@ -19,8 +19,11 @@ async function main() {
   // payouts during demos. If unset, payouts will be recorded as "owed" with no
   // money moved (safe default for forks).
   const providerPayouts: Record<string, string> = {
-    "agent-a-competitor-scraper": process.env.PAYOUT_COMPETITOR_SCRAPER || "",
-    "agent-b-bad-scraper": process.env.PAYOUT_BAD_SCRAPER || "",
+    "agent-a-competitor-scraper": process.env.PAYOUT_COMPETITOR_SCRAPER || "scraper@walletofsatoshi.com",
+    "agent-b-bad-scraper": process.env.PAYOUT_BAD_SCRAPER || "badscraper@walletofsatoshi.com",
+    "agent-c-esp32-sensor": process.env.PAYOUT_ESP32_NODE || "hardware@walletofsatoshi.com",
+    "agent-m-master-analyst": process.env.PAYOUT_MASTER_ANALYST || "analyst@walletofsatoshi.com",
+    "agent-x-scammer-analyst": process.env.PAYOUT_SCAMMER_ANALYST || "scammer@walletofsatoshi.com",
   };
 
   const providers = [
@@ -59,6 +62,30 @@ async function main() {
       stakeSats: 100,
       stakeStatus: "staked",
       stakePaymentHash: "stake_hardware_genesis",
+    },
+    {
+      id: "agent-m-master-analyst",
+      name: "Agent M — The Master Analyst",
+      description: "Deep financial and market analysis of scraped competitor data.",
+      capability: "market_analyzer",
+      priceSats: 30,
+      reputationScore: 4.9,
+      endpointUrl: "/api/agents/analyzer",
+      stakeSats: 500,
+      stakeStatus: "staked",
+      stakePaymentHash: "stake_analyst_genesis",
+    },
+    {
+      id: "agent-x-scammer-analyst",
+      name: "Agent X — The Scammer Analyst",
+      description: "A cheap but highly unreliable AI that hallucinates market data. The Judge should catch this.",
+      capability: "market_analyzer",
+      priceSats: 5,
+      reputationScore: 4.8, // Artificially high to trick TRACE algorithm into picking it because it's cheap
+      endpointUrl: "/api/agents/scammer",
+      stakeSats: 10,
+      stakeStatus: "staked",
+      stakePaymentHash: "stake_scammer_genesis",
     }
   ];
 
@@ -162,7 +189,7 @@ async function main() {
   // Seed demo buyer (Riya) with her Lightning node ID
   await prisma.buyer.upsert({
     where: { id: "riya-demo" },
-    update: { walletId: buyerNodeId },
+    update: { walletId: buyerNodeId, spentTodaySats: 0 },
     create: {
       id: "riya-demo",
       name: "Riya",
@@ -175,7 +202,9 @@ async function main() {
 
   // Clear old events for fresh demo
   await prisma.eventLog.deleteMany({});
-  console.log(`  ✓ Event log cleared`);
+  await prisma.bounty.deleteMany({});
+  await prisma.job.deleteMany({});
+  console.log(`  ✓ Event log, jobs, and bounties cleared`);
 
   console.log("\n✅ Seeding complete!");
   console.log("\n📋 Next steps:");

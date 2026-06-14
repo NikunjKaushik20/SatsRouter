@@ -135,6 +135,12 @@ export default function Dashboard() {
   const thoughtLogRef = useRef<HTMLDivElement>(null);
   const flashCounterRef = useRef(0);
 
+  // Command Center State
+  const promptRef = useRef<HTMLInputElement>(null);
+  const [submittedPrompt, setSubmittedPrompt] = useState("");
+  const [planState, setPlanState] = useState<"idle" | "planning" | "review" | "executing" | "completed">("idle");
+  const [proposedPlan, setProposedPlan] = useState<any>(null);
+
   const fetchData = useCallback(async () => {
     try {
       const [dashRes, humanRes, budgetRes] = await Promise.all([
@@ -273,7 +279,41 @@ export default function Dashboard() {
   };
 
   const handleTriggerDemo = async () => {
-    if (orchestrateInFlightRef.current) return;
+    if (promptRef.current) {
+      promptRef.current.value = "I need live air quality data from the physical sensor node. (simulate a warmup failure)";
+    }
+    // simulate typing and submit
+    setTimeout(() => handleGeneratePlan("I need live air quality data from the physical sensor node. (simulate a warmup failure)"), 500);
+  };
+
+  const handleGeneratePlan = async (submitPrompt: string) => {
+    if (!submitPrompt.trim()) return;
+    setSubmittedPrompt(submitPrompt);
+    setPlanState("planning");
+    setProposedPlan(null);
+    try {
+      const res = await fetch("/api/orchestrate/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ buyerId: "riya-demo", prompt: submitPrompt }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setProposedPlan(data.plan);
+        setPlanState("review");
+      } else {
+        setPlanState("idle");
+        alert(data.error);
+      }
+    } catch (err) {
+      setPlanState("idle");
+      console.error(err);
+    }
+  };
+
+  const handleExecutePlan = async () => {
+    if (!proposedPlan) return;
+    setPlanState("executing");
     orchestrateInFlightRef.current = true;
     setDemoResult(null);
     triggerLightning();
@@ -282,15 +322,21 @@ export default function Dashboard() {
       const res = await fetch("/api/orchestrate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ buyerId: "riya-demo" }),
+        body: JSON.stringify({
+          buyerId: "riya-demo",
+          prompt: submittedPrompt,
+          preGeneratedPlan: { steps: proposedPlan.steps, reasoning: proposedPlan.reasoning }
+        }),
       });
       const data = await res.json();
       setDemoResult(data);
+      setPlanState("completed");
       data.steps?.forEach((_: unknown, i: number) => {
         setTimeout(() => triggerLightning(), i * 800);
       });
     } catch (err) {
       setDemoResult({ error: String(err) });
+      setPlanState("completed");
     } finally {
       orchestrateInFlightRef.current = false;
       fetchData();
@@ -413,8 +459,8 @@ export default function Dashboard() {
                   budgetPercent > 80
                     ? "linear-gradient(90deg, var(--accent-rose), #ff6b6b)"
                     : budgetPercent > 50
-                    ? "linear-gradient(90deg, var(--accent-amber), #fbbf24)"
-                    : "linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan))",
+                      ? "linear-gradient(90deg, var(--accent-amber), #fbbf24)"
+                      : "linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan))",
                 transition: "width 0.8s cubic-bezier(0.4,0,0.2,1)",
                 boxShadow:
                   budgetPercent > 0
@@ -466,10 +512,10 @@ export default function Dashboard() {
         />
         <StatCard
           label="Proven Payments"
-          value={provenJobs.length}
+          value={provenPayoutJobs.length}
           IconComponent={KeyRound}
           color="var(--accent-violet)"
-          subtitle={`+${provenPayoutJobs.length} payouts proven`}
+          subtitle="Cryptographically verified"
         />
         <a href="/bounties" style={{ textDecoration: "none", color: "inherit" }}>
           <StatCard
@@ -481,6 +527,118 @@ export default function Dashboard() {
             subtitle={`${stats.humanSatsPaid ?? 0} sats paid to humans`}
           />
         </a>
+      </div>
+
+      {/* Command Center */}
+      <div style={{ padding: "0 32px 16px" }}>
+        <div className="glass" style={{ borderRadius: "16px", padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
+
+          <h2 style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
+            <Brain size={16} style={{ color: "var(--accent-emerald)" }} /> Riya — Agent Orchestrator
+          </h2>
+
+          <div style={{ display: "flex", gap: "12px" }}>
+            <input
+              type="text"
+              defaultValue=""
+              ref={promptRef}
+              placeholder="What do you need done?"
+              style={{
+                flex: 1,
+                padding: "12px 16px",
+                borderRadius: "8px",
+                border: "1px solid var(--border)",
+                background: "rgba(0,0,0,0.2)",
+                color: "var(--text-primary)",
+                fontSize: "14px",
+                outline: "none",
+              }}
+              onKeyDown={(e) => { if (e.key === "Enter" && promptRef.current) handleGeneratePlan(promptRef.current.value); }}
+              disabled={planState === "planning" || planState === "executing"}
+            />
+            <button
+              onClick={() => { if (promptRef.current) handleGeneratePlan(promptRef.current.value); }}
+              disabled={planState === "planning" || planState === "executing"}
+              className="glass-hover"
+              style={{
+                padding: "0 24px",
+                borderRadius: "8px",
+                background: "var(--accent-emerald-glow)",
+                color: "var(--accent-emerald)",
+                fontWeight: 600,
+                border: "1px solid var(--accent-emerald)",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px"
+              }}
+            >
+              {planState === "planning" ? <Loader2 className="animate-spin" size={16} /> : <Zap size={16} />}
+              {planState === "planning" ? "Planning..." : "Plan Task"}
+            </button>
+          </div>
+
+          {/* Plan Review Phase */}
+          {planState === "review" && proposedPlan && (
+            <div className="animate-fade-in-up" style={{ padding: "16px", background: "rgba(16, 185, 129, 0.05)", borderRadius: "8px", border: "1px solid rgba(16, 185, 129, 0.2)" }}>
+              <h3 style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--accent-emerald)", marginBottom: "12px", fontWeight: 700 }}>Execution Plan</h3>
+              <p style={{ fontSize: "13px", color: "var(--text-primary)", marginBottom: "16px", fontStyle: "italic" }}>&quot;{proposedPlan.reasoning}&quot;</p>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "20px" }}>
+                {proposedPlan.steps.map((s: any, i: number) => (
+                  <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", background: "rgba(0,0,0,0.2)", borderRadius: "6px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      <span style={{ width: "24px", height: "24px", borderRadius: "12px", background: "var(--border)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", fontWeight: 600 }}>{i + 1}</span>
+                      <div>
+                        <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)" }}>{s.estimatedProvider} <span style={{ color: "var(--text-muted)", fontSize: "11px", fontWeight: 400 }}>({s.capability})</span></div>
+                        <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>{s.reason}</div>
+                      </div>
+                    </div>
+                    <div className="font-mono" style={{ color: "var(--accent-amber)", fontSize: "12px" }}>{s.estimatedCost} sats</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--border)", paddingTop: "16px" }}>
+                <div>
+                  <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>Total Estimated Cost</div>
+                  <div className="font-mono" style={{ fontSize: "16px", color: "var(--accent-amber)", fontWeight: 700 }}>{proposedPlan.estimatedTotalSats} sats</div>
+                </div>
+                <button
+                  onClick={handleExecutePlan}
+                  className="glass-hover"
+                  style={{ padding: "10px 24px", borderRadius: "8px", background: "var(--accent-emerald)", color: "#000", fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "8px" }}
+                >
+                  <Send size={16} /> Approve & Fund
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Executing State */}
+          {planState === "executing" && (
+            <div className="animate-fade-in-up" style={{ padding: "24px", textAlign: "center", color: "var(--accent-amber)" }}>
+              <Loader2 className="animate-spin" size={24} style={{ margin: "0 auto 12px" }} />
+              <div style={{ fontSize: "14px", fontWeight: 600 }}>Executing Plan & Flowing Sats...</div>
+              <div style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px" }}>Watch the Agent Network graph below.</div>
+            </div>
+          )}
+
+          {/* Completed State */}
+          {planState === "completed" && demoResult && (
+            <div className="animate-fade-in-up" style={{ padding: "16px", background: "rgba(139, 92, 246, 0.05)", borderRadius: "8px", border: "1px solid rgba(139, 92, 246, 0.2)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                <h3 style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--accent-violet)", fontWeight: 700, display: "flex", alignItems: "center", gap: "6px" }}>
+                  <CheckCircle size={14} /> Execution Complete
+                </h3>
+                <span className="font-mono" style={{ fontSize: "11px", color: "var(--accent-amber)" }}>Spent: {(demoResult as any).totalSatsSpent} sats</span>
+              </div>
+              <div style={{ background: "rgba(0,0,0,0.3)", padding: "16px", borderRadius: "6px", fontSize: "13px", color: "var(--text-primary)", whiteSpace: "pre-wrap", borderLeft: "2px solid var(--accent-violet)" }}>
+                {(demoResult as any).summary || (demoResult as any).error || JSON.stringify(demoResult, null, 2)}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Main Grid — 4 columns */}
@@ -671,9 +829,8 @@ export default function Dashboard() {
                       height: "100%",
                       width: `${(p.reputationScore / 5) * 100}%`,
                       borderRadius: "1px",
-                      background: `linear-gradient(90deg, ${
-                        CAPABILITY_COLORS[p.capability] || "var(--accent-violet)"
-                      }, transparent)`,
+                      background: `linear-gradient(90deg, ${CAPABILITY_COLORS[p.capability] || "var(--accent-violet)"
+                        }, transparent)`,
                       transition: "width 0.5s ease",
                     }}
                   />
@@ -736,21 +893,20 @@ export default function Dashboard() {
                       e.type === "payment"
                         ? "var(--accent-amber-glow)"
                         : e.type === "payout"
-                        ? "var(--accent-emerald-glow)"
-                        : e.type === "error"
-                        ? "var(--accent-rose-glow)"
-                        : "rgba(62,39,35,0.04)",
-                    borderLeft: `2px solid ${
-                      e.type === "payment"
+                          ? "var(--accent-emerald-glow)"
+                          : e.type === "error"
+                            ? "var(--accent-rose-glow)"
+                            : "rgba(62,39,35,0.04)",
+                    borderLeft: `2px solid ${e.type === "payment"
                         ? "var(--accent-amber)"
                         : e.type === "payout"
-                        ? "var(--accent-emerald)"
-                        : e.type === "error"
-                        ? "var(--accent-rose)"
-                        : e.type === "completion"
-                        ? "var(--accent-emerald)"
-                        : "var(--border)"
-                    }`,
+                          ? "var(--accent-emerald)"
+                          : e.type === "error"
+                            ? "var(--accent-rose)"
+                            : e.type === "completion"
+                              ? "var(--accent-emerald)"
+                              : "var(--border)"
+                      }`,
                     animationDelay: `${i * 0.04}s`,
                   }}
                 >

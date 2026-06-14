@@ -233,3 +233,31 @@ model Bounty {
   completedAt     DateTime?
   expiresAt       DateTime? // auto-expire after this time
 }
+
+model FederationPeer {
+  id              String   @id @default(cuid())
+  peerId          String   @unique
+  name            String
+  url             String
+  capabilities    String   @default("[]")  // JSON array of capability strings
+  trustScore      Float    @default(0.5)
+  lastSeen        DateTime @default(now())
+  createdAt       DateTime @default(now())
+  providers       FederatedProvider[]
+}
+
+model FederatedProvider {
+  id              String   @id @default(cuid())
+  name            String
+  capability      String
+  priceSats       Int
+  reputationScore Float    @default(3.0)
+  peerId          String
+  endpointUrl     String
+  isActive        Boolean  @default(true)
+  lastSynced      DateTime @default(now())
+  peer            FederationPeer @relation(fields: [peerId], references: [peerId])
+  
+  @@index([capability, peerId])
+  @@index([peerId])
+}

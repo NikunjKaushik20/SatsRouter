@@ -1,0 +1,11 @@
+[package]
+name = "zk-judge-guest"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+risc0-zkvm = { workspace = true, features = ["guest"] }
+zk-judge-methods = { path = "../methods" }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

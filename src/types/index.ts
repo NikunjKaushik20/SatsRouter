@@ -75,6 +75,7 @@ export interface OrchestrationStep {
   capability: string;
   reason: string;
   condition?: string;
+  inputArgs?: Record<string, unknown>;
 }
 
 export interface OrchestrationPlan {

@@ -1,0 +1,13 @@
+[package]
+name = "zk-judge-host"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+risc0-zkvm = { workspace = true, features = ["prove"] }
+zk-judge-methods = { path = "../methods" }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+tokio = { version = "1", features = ["full"] }
+clap = { version = "4", features = ["derive"] }

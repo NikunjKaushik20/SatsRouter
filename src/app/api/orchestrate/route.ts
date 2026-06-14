@@ -13,15 +13,19 @@ export async function POST(req: NextRequest) {
     buyerId = "riya-demo",
     logs,
     context,
+    prompt,
+    preGeneratedPlan
   } = body as {
     buyerId?: string;
     logs?: string[];
     context?: string;
+    prompt?: string;
+    preGeneratedPlan?: any;
   };
 
-  const incidentLogs = logs || [
+  const incidentLogs = prompt ? [prompt] : (logs || [
     "I need live air quality data from the physical sensor node. (simulate a warmup failure)",
-  ];
+  ]);
 
   await logEvent("orchestrator", "🚀 Autonomous orchestration triggered", {
     buyerId,
@@ -29,7 +33,7 @@ export async function POST(req: NextRequest) {
   });
 
   try {
-    const result = await orchestrate(buyerId, incidentLogs, context);
+    const result = await orchestrate(buyerId, incidentLogs, context, preGeneratedPlan);
 
     return NextResponse.json({
       success: true,
