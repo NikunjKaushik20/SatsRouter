@@ -27,6 +27,7 @@ const ZK_JUDGE_HOST_PATH = process.env.ZK_JUDGE_HOST_PATH || "./zk-judge/target/
 
 const CAPABILITY_MAP: Record<Capability, string> = {
   competitor_analysis: "competitor_analysis",
+  market_analyzer: "market_analyzer",
   environmental_data: "environmental_data",
   weather_intelligence: "weather_intelligence",
   railway_network: "railway_network",
